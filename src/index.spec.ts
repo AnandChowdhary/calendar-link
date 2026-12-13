@@ -33,6 +33,45 @@ describe("ics PRODID", () => {
   });
 });
 
+describe("ics text escaping", () => {
+  const base: CalendarEvent = { title: "Launch", start: "2019-12-29", duration: [1, "hour"] };
+
+  test("escapes commas, semicolons and backslashes in text fields (RFC 5545 3.3.11)", () => {
+    const link = decodeURIComponent(ics({
+      ...base,
+      title: "Q&A; part 1, 2",
+      description: "C:\\temp; a, b",
+      location: "Main St 1, Berlin; Room 2",
+    }));
+    expect(link).toContain("\r\nSUMMARY:Q&A\\; part 1\\, 2\r\n");
+    expect(link).toContain("\r\nDESCRIPTION:C:\\\\temp\\; a\\, b\r\n");
+    expect(link).toContain("\r\nLOCATION:Main St 1\\, Berlin\\; Room 2\r\n");
+  });
+
+  test("keeps a multi-line title in one SUMMARY property", () => {
+    const link = decodeURIComponent(ics({ ...base, title: "Launch\r\nX-INJECTED:1" }));
+    expect(link).toContain("\r\nSUMMARY:Launch\\nX-INJECTED:1\r\n");
+    expect(link).not.toContain("\r\nX-INJECTED");
+  });
+
+  test("keeps non-text values on a single line", () => {
+    const link = decodeURIComponent(ics({
+      ...base,
+      url: "https://example.com\r\nX-INJECTED:1",
+      uid: "abc\nX-INJECTED:2",
+    }));
+    expect(link).not.toContain("\r\nX-INJECTED");
+  });
+
+  test("quotes an organizer name that contains a separator", () => {
+    const link = decodeURIComponent(ics({
+      ...base,
+      organizer: { name: "Doe, Jane", email: "jane@example.com" },
+    }));
+    expect(link).toContain('\r\nORGANIZER;CN="Doe, Jane":MAILTO:jane@example.com\r\n');
+  });
+});
+
 describe("all-day events", () => {
   test("ics declares DATE values for both all-day boundaries", () => {
     const link = decodeURIComponent(
