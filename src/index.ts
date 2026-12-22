@@ -210,21 +210,26 @@ export const msTeams = (calendarEvent: CalendarEvent): string => {
   return `https://teams.microsoft.com/l/meeting/new?${stringify(details)}`;
 };
 
+// RFC 5545 section 3.3.11: in TEXT values, backslash, semicolon and comma
+// must be escaped, and line breaks are written as "\n".
+const escapeIcsText = (value: string): string =>
+  value
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r\n|\r/g, "\n")
+    .replace(/\n[ \t]+/g, "\n")
+    .replace(/\n/g, "\\n");
+
+// Values that are not TEXT (URL, UID, RRULE, STATUS...) cannot hold escapes,
+// but a line break in them would start a new property, so flatten it.
+const singleLine = (value: string): string => value.replace(/[\r\n]+/g, " ");
+
 export const ics = (calendarEvent: CalendarEvent): string => {
   const event = eventify(calendarEvent);
-  const formattedDescription: string = (event.description || "")
-    .replace(/,/gm, ",")
-    .replace(/;/gm, ";")
-    .replace(/\r\n/gm, "\n")
-    .replace(/\n/gm, "\\n")
-    .replace(/(\\n)[\s\t]+/gm, "\\n");
-
-  const formattedLocation: string = (event.location || "")
-    .replace(/,/gm, ",")
-    .replace(/;/gm, ";")
-    .replace(/\r\n/gm, "\n")
-    .replace(/\n/gm, "\\n")
-    .replace(/(\\n)[\s\t]+/gm, "\\n");
+  const formattedTitle: string = escapeIcsText(event.title || "");
+  const formattedDescription: string = escapeIcsText(event.description || "");
+  const formattedLocation: string = escapeIcsText(event.location || "");
 
   const { start, end } = formatTimes(event, event.allDay ? "allDay" : "dateTimeUTC");
   const dateStamp = dayjs(new Date()).utc().format(TimeFormats["dateTimeUTC"]);
@@ -250,11 +255,11 @@ export const ics = (calendarEvent: CalendarEvent): string => {
       value: event.url,
     },
     {
-      key: "DTSTART",
+      key: event.allDay ? "DTSTART;VALUE=DATE" : "DTSTART",
       value: start,
     },
     {
-      key: "DTEND",
+      key: event.allDay ? "DTEND;VALUE=DATE" : "DTEND",
       value: end,
     },
     {
@@ -276,7 +281,7 @@ export const ics = (calendarEvent: CalendarEvent): string => {
     },
     {
       key: "SUMMARY",
-      value: event.title,
+      value: formattedTitle,
     },
     {
       key: "DESCRIPTION",
@@ -314,11 +319,15 @@ export const ics = (calendarEvent: CalendarEvent): string => {
     if (chunk.value) {
       if (chunk.key == "ORGANIZER") {
         const value = chunk.value as CalendarEventOrganizer;
+        // CN is a parameter value: it cannot contain DQUOTE, and must be quoted
+        // when it contains ":", ";" or ",".
+        const name = singleLine(value.name).replace(/"/g, "'");
+        const cn = /[:;,]/.test(name) ? `"${name}"` : name;
         calendarUrl += `${chunk.key};${encodeURIComponent(
-          `CN=${value.name}:MAILTO:${value.email}\r\n`
+          `CN=${cn}:MAILTO:${singleLine(value.email)}\r\n`
         )}`;
       } else {
-        calendarUrl += `${chunk.key}:${encodeURIComponent(`${chunk.value}\r\n`)}`;
+        calendarUrl += `${chunk.key}:${encodeURIComponent(`${singleLine(String(chunk.value))}\r\n`)}`;
       }
     }
   });
