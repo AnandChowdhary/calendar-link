@@ -53,7 +53,7 @@
     "@types/jest": "^30.0.0",
     "jest": "^30.5.1",
     "microbundle": "^0.15.1",
-    "npm-run-all2": "^8.0.4",
+    "npm-run-all2": "^9.1.0",
     "semantic-release": "^26.0.3",
     "semantic-release-gitmoji": "^1.6.9",
     "ts-jest": "^29.4.15",
