@@ -1,3 +1,13 @@
+## v2.12.1 (2026-12-28)
+
+[📝 Release notes](https://github.com/AnandChowdhary/calendar-link/releases/tag/v2.12.1) · [💻 Compare](https://github.com/AnandChowdhary/calendar-link/compare/v2.12.0...v2.12.1) · [🔖 Tag](https://github.com/AnandChowdhary/calendar-link/tree/v2.12.1) · 🗄️ Archive ([zip](https://github.com/AnandChowdhary/calendar-link/archive/v2.12.1.zip) · [tar.gz](https://github.com/AnandChowdhary/calendar-link/archive/v2.12.1.tar.gz))
+
+### ⬆️ Dependency updates
+
+- [`d865488`](https://github.com/AnandChowdhary/calendar-link/commit/d865488)  Move the release toolchain to semantic-release 26
+- [`8b14790`](https://github.com/AnandChowdhary/calendar-link/commit/8b14790)  Bump ts-jest from 29.4.9 to 29.4.15
+- [`d253a48`](https://github.com/AnandChowdhary/calendar-link/commit/d253a48)  Bump the npm_and_yarn group across 1 directory with 15 updates
+
 ## v2.12.0 (2026-11-26)
 
 [📝 Release notes](https://github.com/AnandChowdhary/calendar-link/releases/tag/v2.12.0) · [💻 Compare](https://github.com/AnandChowdhary/calendar-link/compare/v2.11.7...v2.12.0) · [🔖 Tag](https://github.com/AnandChowdhary/calendar-link/tree/v2.12.0) · 🗄️ Archive ([zip](https://github.com/AnandChowdhary/calendar-link/archive/v2.12.0.zip) · [tar.gz](https://github.com/AnandChowdhary/calendar-link/archive/v2.12.0.tar.gz))
