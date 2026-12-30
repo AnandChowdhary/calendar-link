@@ -57,7 +57,7 @@
     "semantic-release": "^26.0.3",
     "semantic-release-gitmoji": "^1.6.9",
     "ts-jest": "^29.4.15",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "dayjs": "^1.11.20"
